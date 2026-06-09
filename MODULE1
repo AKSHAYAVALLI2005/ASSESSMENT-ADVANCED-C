@@ -1,0 +1,187 @@
+Topic 1: Structures – Calendar for a Week
+
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_TASKS 3
+#define MAX_DAYS 7
+#define MAX_LENGTH 50
+
+// Structure for a day
+struct Day {
+    char dayName[20];
+    char tasks[MAX_TASKS][MAX_LENGTH];
+    int taskCount;
+};
+
+int main() {
+    struct Day week[MAX_DAYS] = {
+        {"Monday", {}, 0},
+        {"Tuesday", {}, 0},
+        {"Wednesday", {}, 0},
+        {"Thursday", {}, 0},
+        {"Friday", {}, 0},
+        {"Saturday", {}, 0},
+        {"Sunday", {}, 0}
+    };
+
+    int dayChoice, numTasks;
+
+    // Input tasks
+    for(int i = 0; i < MAX_DAYS; i++) {
+        printf("\nEnter number of tasks for %s (Max 3): ",
+               week[i].dayName);
+        scanf("%d", &numTasks);
+
+        if(numTasks > MAX_TASKS)
+            numTasks = MAX_TASKS;
+
+        week[i].taskCount = numTasks;
+
+        getchar(); // clear newline
+
+        for(int j = 0; j < numTasks; j++) {
+            printf("Enter task %d: ", j + 1);
+            fgets(week[i].tasks[j], MAX_LENGTH, stdin);
+
+            // remove newline
+            week[i].tasks[j][strcspn(week[i].tasks[j], "\n")] = '\0';
+        }
+    }
+
+    // Display tasks
+    printf("\n----- Weekly Calendar -----\n");
+
+    for(int i = 0; i < MAX_DAYS; i++) {
+        printf("\n%s:\n", week[i].dayName);
+
+        if(week[i].taskCount == 0) {
+            printf("No tasks\n");
+        } else {
+            for(int j = 0; j < week[i].taskCount; j++) {
+                printf("- %s\n", week[i].tasks[j]);
+            }
+        }
+    }
+
+    return 0;
+}
+
+---
+
+Topic 2: Pointers – Rearrange Even and Odd Numbers
+
+#include <stdio.h>
+#include <stdlib.h>
+
+void rearrange(int *arr, int size) {
+    int *temp = (int *)malloc(size * sizeof(int));
+
+    int *ptr = arr;
+    int *t = temp;
+
+    // Store even numbers first
+    for(int i = 0; i < size; i++) {
+        if(*(ptr + i) % 2 == 0) {
+            *t = *(ptr + i);
+            t++;
+        }
+    }
+
+    // Store odd numbers next
+    for(int i = 0; i < size; i++) {
+        if(*(ptr + i) % 2 != 0) {
+            *t = *(ptr + i);
+            t++;
+        }
+    }
+
+    // Copy back to original array
+    for(int i = 0; i < size; i++) {
+        *(arr + i) = *(temp + i);
+    }
+
+    free(temp);
+}
+
+int main() {
+    int arr[] = {5, 2, 7, 8, 1, 4};
+    int size = sizeof(arr) / sizeof(arr[0]);
+
+    rearrange(arr, size);
+
+    printf("Rearranged array:\n");
+
+    for(int i = 0; i < size; i++) {
+        printf("%d ", arr[i]);
+    }
+
+    return 0;
+}
+
+Output
+2 8 4 5 7 1
+
+
+---
+
+Topic 3: Arrays – Search in Sorted Matrix
+
+Efficient Approach
+
+Start from the top-right corner:
+
+* If key is smaller → move left
+* If key is larger → move down
+
+Time Complexity:
+[
+O(n)
+]
+
+#include <stdio.h>
+
+int searchMatrix(int matrix[100][100], int n, int key) {
+    int row = 0;
+    int col = n - 1;
+
+    while(row < n && col >= 0) {
+
+        if(matrix[row][col] == key) {
+            return 1; // Found
+        }
+
+        else if(matrix[row][col] > key) {
+            col--;
+        }
+
+        else {
+            row++;
+        }
+    }
+
+    return 0; // Not found
+}
+
+int main() {
+    int matrix[100][100] = {
+        {1, 4, 7, 11},
+        {2, 5, 8, 12},
+        {3, 6, 9, 16},
+        {10, 13, 14, 17}
+    };
+
+    int n = 4;
+    int key;
+
+    printf("Enter key to search: ");
+    scanf("%d", &key);
+
+    if(searchMatrix(matrix, n, key)) {
+        printf("Key found in matrix.\n");
+    } else {
+        printf("Key not found.\n");
+    }
+
+    return 0;
+}
