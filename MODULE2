@@ -1,0 +1,343 @@
+Advance C Programming
+Module 2 - Assignment
+
+1. Multithreading Program in C
+
+Program Features:
+
+* Thread A → Finds the sum of first N prime numbers.
+* Thread B → Prints "Thread 1 running" every 2 seconds.
+* Thread C → Prints "Thread 2 running" every 3 seconds.
+* Thread B and C run in parallel for 100 seconds.
+* Signal handling added for SIGINT (Ctrl + C) to prevent termination.
+* Time taken by threads is measured.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <signal.h>
+#include <time.h>
+
+int N;
+
+/* Signal Handler */
+void signal_handler(int sig)
+{
+    printf("\nSIGINT received! Program termination prevented.\n");
+}
+
+/* Function to check prime */
+int isPrime(int num)
+{
+    if(num < 2)
+        return 0;
+
+    for(int i = 2; i * i <= num; i++)
+    {
+        if(num % i == 0)
+            return 0;
+    }
+
+    return 1;
+}
+
+/* Thread A Function */
+void* primeSumThread(void* arg)
+{
+    clock_t start, end;
+    start = clock();
+
+    int count = 0, num = 2;
+    long long sum = 0;
+
+    while(count < N)
+    {
+        if(isPrime(num))
+        {
+            sum += num;
+            count++;
+        }
+        num++;
+    }
+
+    end = clock();
+
+    double time_taken =
+        ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    printf("\n[Thread A]");
+    printf("\nSum of first %d prime numbers = %lld\n", N, sum);
+    printf("Execution Time: %f seconds\n", time_taken);
+
+    pthread_exit(NULL);
+}
+
+/* Thread B Function */
+void* thread1(void* arg)
+{
+    time_t start = time(NULL);
+
+    while(time(NULL) - start < 100)
+    {
+        printf("Thread 1 running\n");
+        sleep(2);
+    }
+
+    pthread_exit(NULL);
+}
+
+/* Thread C Function */
+void* thread2(void* arg)
+{
+    time_t start = time(NULL);
+
+    while(time(NULL) - start < 100)
+    {
+        printf("Thread 2 running\n");
+        sleep(3);
+    }
+
+    pthread_exit(NULL);
+}
+
+int main()
+{
+    pthread_t tA, tB, tC;
+
+    signal(SIGINT, signal_handler);
+
+    printf("Enter N: ");
+    scanf("%d", &N);
+
+    printf("\nCreating Threads...\n");
+
+    pthread_create(&tA, NULL, primeSumThread, NULL);
+    pthread_create(&tB, NULL, thread1, NULL);
+    pthread_create(&tC, NULL, thread2, NULL);
+
+    pthread_join(tA, NULL);
+    pthread_join(tB, NULL);
+    pthread_join(tC, NULL);
+
+    printf("\nAll threads completed execution.\n");
+
+    return 0;
+}
+```
+
+Compilation Command:
+
+```bash
+gcc assignment.c -o assignment -lpthread
+```
+
+Execution:
+
+```bash
+./assignment
+```
+
+2. Flow of Execution
+
+3. Main thread starts.
+
+4. Signal handler for SIGINT is registered.
+
+5. User enters value of N.
+
+6. Three threads are created:
+
+   * Thread A calculates prime sum.
+   * Thread B prints every 2 seconds.
+   * Thread C prints every 3 seconds.
+
+7. Thread B and Thread C execute simultaneously.
+
+8. If Ctrl + C is pressed:
+
+   * Signal handler captures the signal.
+   * Program does not terminate.
+
+9. pthread_join() waits for all threads to finish.
+
+10. Program exits normally.
+
+Time Taken Observation
+
+Thread A
+
+* Depends on value of N.
+* Complexity increases as N increases.
+
+Thread B
+
+* Runs for 100 seconds.
+* Executes approximately 50 times.
+
+Thread C
+
+* Runs for 100 seconds.
+* Executes approximately 33 times.
+
+3. Notes on Important Topics
+
+A. Child Process – fork()
+
+Definition:
+fork() creates a new process called a child process.
+
+Working:
+
+* Parent and child execute independently.
+* Child gets a copy of parent memory.
+
+Example:
+
+```c
+pid_t pid = fork();
+
+if(pid == 0)
+{
+    printf("Child Process\n");
+}
+else
+{
+    printf("Parent Process\n");
+}
+```
+
+Applications:
+
+* Process creation in OS
+* Multitasking
+* Server applications
+
+B. Handling Common Signals
+
+Signals are software interrupts sent to a process.
+
+Common Signals:
+
+| Signal  | Meaning                            |
+| ------- | ---------------------------------- |
+| SIGINT  | Interrupt from keyboard (Ctrl + C) |
+| SIGTERM | Termination request                |
+| SIGKILL | Forcefully kill process            |
+| SIGSEGV | Segmentation fault                 |
+
+Example:
+
+```c
+signal(SIGINT, signal_handler);
+```
+
+Uses:
+
+* Graceful shutdown
+* Error handling
+* Prevent abrupt termination
+
+C. Exploring Different Kernel Crashes
+
+Kernel crash occurs when the operating system kernel fails.
+
+Common Causes:
+
+* Invalid memory access
+* Driver failure
+* Hardware faults
+* Infinite loops in kernel code
+
+Examples:
+
+* Kernel Panic (Linux)
+* Blue Screen of Death (Windows)
+
+Prevention:
+
+* Proper memory handling
+* Driver validation
+* Error checking
+
+D. Time Complexity
+
+Time complexity measures execution time relative to input size.
+
+Common Complexities:
+
+| Complexity | Meaning     |
+| ---------- | ----------- |
+| O(1)       | Constant    |
+| O(log n)   | Logarithmic |
+| O(n)       | Linear      |
+| O(n²)      | Quadratic   |
+
+Example:
+
+```c
+for(i = 2; i*i <= n; i++)
+```
+
+Complexity:
+O(√n)
+
+E. Locking Mechanism – Mutex and Spinlock
+
+Mutex
+
+Definition:
+A mutex prevents multiple threads from accessing shared data simultaneously.
+
+Example:
+
+```c
+pthread_mutex_lock(&lock);
+
+/* critical section */
+
+pthread_mutex_unlock(&lock);
+```
+
+Advantages:
+
+* Prevents race conditions
+* Efficient for long waiting periods
+
+Spinlock
+
+Definition:
+A spinlock continuously checks until the lock becomes available.
+
+Working:
+Thread keeps spinning instead of sleeping.
+
+Advantages:
+
+* Faster for very short waiting times
+
+Disadvantages:
+
+* Wastes CPU cycles
+
+Difference Between Mutex and Spinlock
+
+| Feature        | Mutex     | Spinlock   |
+| -------------- | --------- | ---------- |
+| Waiting        | Sleeps    | Busy waits |
+| CPU Usage      | Low       | High       |
+| Best For       | Long wait | Short wait |
+| Context Switch | Yes       | No         |
+
+Conclusion
+
+This assignment demonstrates:
+
+* Multithreading using POSIX threads
+* Signal handling
+* Parallel execution
+* Prime number computation
+* Execution timing
+* Process creation concepts
+* Synchronization mechanisms in operating systems
